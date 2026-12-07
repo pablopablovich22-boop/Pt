@@ -65,9 +65,39 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 .toast{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:11px 16px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90%;text-align:center}.toast.show{opacity:1}
 .footer{padding:22px 4px;text-align:center;color:var(--muted);font-size:11px}
 @media(min-width:600px){.statgrid{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}}
+
+body[data-theme="newyear"]{--bg:#0b1a14;--panel:#12281f;--panel2:#1b3a2c;--text:#fff8e7;--muted:#c3d4b8;--line:#3d5f45;--accent:#f5c542;--accentText:#2a1a00;--good:#86efac;--bad:#ff6b6b;--warn:#fcd34d}
+body[data-theme="winter"]{--bg:#0a1623;--panel:#112539;--panel2:#1a3550;--text:#f0f9ff;--muted:#a9c6de;--line:#2c4d6b;--accent:#bde6ff;--accentText:#07182c;--good:#7dd3fc;--bad:#fda4af;--warn:#fde68a}
+body[data-theme="winter"]{background:linear-gradient(180deg,#0a1623,#0f2740) fixed}
+body[data-theme="newyear"]{background:radial-gradient(90% 50% at 50% 0,#3b0d16 0,transparent 70%) fixed,var(--bg)}
+.app{position:relative;z-index:1}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:15;display:none}
+#garland{position:fixed;top:0;left:0;right:0;height:26px;z-index:16;pointer-events:none;display:none;padding-top:env(safe-area-inset-top)}
+#garland:before{content:"";position:absolute;left:0;right:0;top:3px;height:2px;background:#222}
+#garland i{flex:1;position:relative;display:block}
+#garland i:after{content:"";position:absolute;left:50%;top:5px;width:9px;height:13px;margin-left:-4.5px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 10px 3px var(--c);will-change:opacity;animation:tw 1.8s ease-in-out infinite;animation-delay:var(--d)}
+#garland i:nth-child(odd):after{top:8px}
+@keyframes tw{50%{opacity:.35}}
+body[data-theme="newyear"] header{padding-top:34px}
+.elo{--rc:#fbbf24;border-color:color-mix(in srgb,var(--rc) 50%,var(--line));background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--rc) 24%,transparent),transparent 60%),linear-gradient(145deg,var(--panel2),var(--panel))}
+.elo-main{display:flex;align-items:center;gap:14px;margin:10px 0 12px}
+.elo-ico{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:34px;background:color-mix(in srgb,var(--rc) 20%,var(--panel2));box-shadow:0 0 22px color-mix(in srgb,var(--rc) 55%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--rc) 60%,transparent)}
+.elo-num{font-size:44px;font-weight:850;letter-spacing:-.05em;line-height:1;text-shadow:0 0 20px color-mix(in srgb,var(--rc) 60%,transparent)}
+.elo-rank{font-weight:800;color:var(--rc);letter-spacing:.04em;text-transform:uppercase;font-size:13px;margin-top:3px}
+.ebar{height:11px;background:var(--panel2);border-radius:99px;overflow:hidden;margin-bottom:7px;border:1px solid var(--line)}
+.ebar i{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 55%,#000),var(--rc));border-radius:99px;transition:width .6s}
+@media(prefers-reduced-motion:reduce){#garland i:after{animation:none}.ebar i{transition:none}}
+.fc-lvl{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:850;border:5px solid var(--rc);background:var(--panel2);box-shadow:0 0 22px color-mix(in srgb,var(--rc) 55%,transparent);flex-shrink:0}
+.spark{width:100%;height:40px;margin:2px 0 10px;display:block}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;display:none}
+#fwBanner{position:fixed;top:16%;left:50%;transform:translate(-50%,-20px) scale(.9);opacity:0;pointer-events:none;z-index:61;text-align:center;padding:18px 26px;border-radius:22px;background:var(--panel);border:2px solid var(--accent);box-shadow:0 0 40px color-mix(in srgb,var(--accent) 50%,transparent);transition:.4s;max-width:88vw}
+#fwBanner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.task.done{border-color:var(--good);background:color-mix(in srgb,var(--good) 10%,var(--panel))}
+.task.done .task-info strong{opacity:.75}
 </style>
 </head>
 <body data-theme="black">
+<div id="garland"></div><canvas id="snow"></canvas>
 <div class="app">
 <header><div class="brand"><small>личный помощник</small><h1>Перед тем как...</h1></div><div class="pill" id="todayPill">Сегодня</div></header>
 <nav>
@@ -76,6 +106,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <main>
 <section class="view active" id="home">
 <div class="card hero"><div class="eyebrow">ТВОЙ СЛЕДУЮЩИЙ ШАГ</div><h2>Чем займёшься сейчас?</h2><p>Выбери занятие и честно отметь, что собираешься сделать.</p></div>
+<div class="card elo fc" id="faceitCard"></div>
 <div class="section-title"><h3>Твои занятия</h3><button class="btn small" id="addTaskBtn">＋ Добавить</button></div>
 <div class="card" id="taskList"></div>
 <div class="card">
@@ -93,7 +124,8 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 </section>
 <section class="view" id="history">
 <h2>История действий</h2><p class="sub">Все решения и изменения зафиксированы по времени.</p>
-<div class="row" style="margin-bottom:12px"><select id="historyFilter"><option value="all">Все события</option><option value="done">Выполнено</option><option value="later">Сейчас сделаю</option><option value="no_time">Нет возможности</option><option value="no_want">Не хочется</option><option value="suggestion">Случайные предложения</option><option value="open">Открытия приложения</option><option value="focus">Фокус-сессии</option></select><button class="btn small" id="clearHistoryBtn">Очистить историю</button></div>
+<div class="row" style="margin-bottom:12px"><select id="historyFilter"><option value="all">Все события</option><option value="done">Выполнено</option><option value="later">Сейчас сделаю</option><option value="no_time">Нет возможности</option><option value="no_want">Не хочется</option><option value="suggestion">Случайные предложения</option><option value="open">Открытия приложения</option><option value="focus">Фокус-сессии</option></select><button class="btn small danger" id="clearHistoryBtn">Очистить статистику</button></div>
+<div class="card elo" id="eloCard"></div>
 <div id="historyList" class="card"></div>
 </section>
 <section class="view" id="analytics">
@@ -104,6 +136,7 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <div class="card"><h3 style="margin:0 0 12px;font-size:15px">В какие часы ты открываешь приложение</h3><div id="hourChart"></div></div>
 <div class="card"><h3 style="margin:0 0 12px;font-size:15px">Причины отказов по занятиям</h3><div id="refusalChart"></div></div>
 <div class="card"><h3 style="margin:0 0 12px;font-size:15px">Цели и достижения</h3><div id="goals"></div></div>
+<div class="card"><h3 style="margin:0 0 8px;font-size:15px">Очистить статистику</h3><p class="tiny">Если случайно что-то отметил. Можно стереть всё, только сегодня или только Эло FACEIT. Занятия и настройки останутся.</p><button class="btn danger" id="clearStatsBtn">Очистить статистику</button></div>
 </section>
 <section class="view" id="settings">
 <h2>Настройки</h2><p class="sub">Внешний вид, занятия и сохранность данных.</p>
@@ -121,9 +154,9 @@ hr{border:0;border-top:1px solid var(--line);margin:15px 0}
 <script>
 (()=>{
 const KEY='ptk_v2_data';
-const themes=[['black','Чёрная',['#09090b','#141418','#a78bfa']],['bw','Чёрно-белая',['#000','#171717','#fff']],['graphite','Графитовая',['#17191d','#292d34','#aab7ca']],['purple','Фиолетовая',['#100b19','#2b1d3d','#c084fc']],['blue','Синяя',['#071321','#19314c','#60a5fa']],['green','Изумрудная',['#071610','#193626','#6ee7b7']],['rose','Розовая',['#1b0b12','#3a1c2a','#fb91b5']],['amber','Янтарная',['#191207','#382811','#fbbf24']]];
+const themes=[['black','Чёрная',['#09090b','#141418','#a78bfa']],['bw','Чёрно-белая',['#000','#171717','#fff']],['graphite','Графитовая',['#17191d','#292d34','#aab7ca']],['purple','Фиолетовая',['#100b19','#2b1d3d','#c084fc']],['blue','Синяя',['#071321','#19314c','#60a5fa']],['green','Изумрудная',['#071610','#193626','#6ee7b7']],['rose','Розовая',['#1b0b12','#3a1c2a','#fb91b5']],['amber','Янтарная',['#191207','#382811','#fbbf24']],['newyear','Новогодняя 🎄',['#0b1a14','#c0392b','#f5c542']],['winter','Зимняя ❄️',['#0a1623','#1a3550','#bde6ff']]];
 const defaults=[{id:'cs2',name:'Тренировка CS2',desc:'Стрельба, демка или FACEIT',icon:'🎯'},{id:'genshin',name:'Genshin Impact',desc:'Сюжет и задания',icon:'✨'},{id:'homework',name:'Домашнее задание',desc:'Учёба и задания на сегодня',icon:'📚'},{id:'demo',name:'Посмотреть демку CS2',desc:'Разобрать свои раунды и ошибки',icon:'🎬'}];
-const fresh=()=>({version:2,theme:'black',tasks:defaults.map(x=>({...x})),events:[],timer:null,achievements:[]});
+const fresh=()=>({version:2,theme:'black',tasks:defaults.map(x=>({...x})),events:[],timer:null,achievements:[],faceit:{elo:null,log:[]}});
 let data=load(),suggested=null,tick=null;
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.version===2&&Array.isArray(x.tasks)&&Array.isArray(x.events))return x}catch(e){}return fresh()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('Не удалось сохранить: возможно, заполнена память браузера')}}
@@ -136,21 +169,29 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function fmt(iso,opts={hour:'2-digit',minute:'2-digit'}){return new Date(iso).toLocaleString('ru-RU',opts)}
 function dayKey(d){const x=new Date(d);return x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate()}
 function todayEvents(){const k=dayKey(new Date());return data.events.filter(e=>dayKey(e.at)===k)}
-function setTheme(){document.body.dataset.theme=data.theme||'black';document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim()}
+function setTheme(){document.body.dataset.theme=data.theme||'black';fx(data.theme);document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.body).getPropertyValue('--bg').trim()}
 function renderTasks(){
  const el=document.getElementById('taskList');
  if(!data.tasks.length){el.innerHTML='<div class="empty">Занятий пока нет. Добавь первое.</div>';return}
- el.innerHTML=data.tasks.map(t=>`<div class="task"><div class="task-icon">${esc(t.icon||'⭐')}</div><div class="task-info"><strong>${esc(t.name)}</strong><small>${esc(t.desc||'')}</small></div><select aria-label="Статус ${esc(t.name)}" data-status="${esc(t.id)}"><option value="">Выбрать статус</option><option value="done">Уже сделал</option><option value="later">Сейчас сделаю</option><option value="no_time">Нет возможности</option><option value="no_want">Сейчас не хочется</option></select></div>${t.pending?`<div class="row" style="padding:0 0 10px 54px"><span class="badge warn">Ожидает выполнения</span><button class="btn small primary" data-complete="${esc(t.id)}">Отметить выполненным</button><button class="btn small" data-cancel="${esc(t.id)}">Отменить</button></div>`:''}`).join('');
+ el.innerHTML=data.tasks.map(t=>{const dl=todayDone(t.id),st=dl[dl.length-1],dn=dl.length>0;return `<div class="task${dn?' done':''}"><div class="task-icon">${esc(t.icon||'⭐')}</div><div class="task-info"><strong>${esc(t.name)}</strong><small>${esc(t.desc||'')}</small>${dn?`<small style="color:var(--good);display:block">✓ Сегодня ×${dl.length}, последний в ${new Date(st.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small>`:''}</div><select aria-label="Статус ${esc(t.name)}" data-status="${esc(t.id)}"><option value="">Выбрать статус</option><option value="done">Уже сделал</option><option value="later">Сейчас сделаю</option><option value="no_time">Нет возможности</option><option value="no_want">Сейчас не хочется</option></select></div>${t.pending?`<div class="row" style="padding:0 0 10px 54px"><span class="badge warn">Ожидает выполнения</span><button class="btn small primary" data-complete="${esc(t.id)}">Отметить выполненным</button><button class="btn small" data-cancel="${esc(t.id)}">Отменить</button></div>`:''}`}).join('');
  el.querySelectorAll('[data-status]').forEach(s=>s.addEventListener('change',()=>status(s.dataset.status,s.value)));
  el.querySelectorAll('[data-complete]').forEach(b=>b.addEventListener('click',()=>complete(b.dataset.complete)));
  el.querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>{const t=task(b.dataset.cancel);if(t){t.pending=false;log('cancel',t.id,'Отменил запланированное занятие');save();renderAll()}}));
 }
+const COOLDOWN=15*60000;/* пауза между засчитываниями одного занятия */
+function todayDone(id){const k=dayKey(new Date());return data.events.filter(e=>e.taskId===id&&e.type==='done'&&dayKey(e.at)===k)}
+function cdLeft(id){const d=todayDone(id),l=d[d.length-1];return l?Math.max(0,COOLDOWN-(Date.now()-new Date(l.at))):0}
+function cdMsg(id){return 'Только что засчитано. Следующее через '+Math.ceil(cdLeft(id)/60000)+' мин'}
+function eloTxt(e0){const d=eloCalc().elo-e0;return d?` · ${d>0?'+':'−'}${Math.abs(d)} ЭЛО`:''}
 function status(id,v){if(!v)return;const t=task(id);if(!t)return;
+  if(v==='done'&&cdLeft(id)){renderTasks();toast(cdMsg(id));return}
+  if(v==='later'&&t.pending){renderTasks();toast('Уже в ожидании. Отметь результат ниже');return}
+  const e0=eloCalc().elo;
  const labels={done:'Отметил выполненным',later:'Сейчас сделаю',no_time:'Нет возможности',no_want:'Сейчас не хочется'};
  if(v==='done'){log('done',id,labels[v]);t.pending=false}else if(v==='later'){t.pending=true;log('later',id,labels[v])}else{t.pending=false;log(v,id,labels[v])}
- save();renderAll();toast(v==='later'?'Записал намерение. Не забудь отметить результат.':labels[v]);
+ save();renderAll();toast(v==='later'?'Записал намерение. Не забудь отметить результат.':labels[v]+eloTxt(e0));
 }
-function complete(id){const t=task(id);if(!t)return;t.pending=false;log('done',id,'Выполнил после выбора «Сейчас сделаю»');save();renderAll();toast('Отлично, выполнение записано!')}
+function complete(id){const t=task(id);if(!t)return;if(cdLeft(id)){t.pending=false;save();renderAll();toast(cdMsg(id));return}const e0=eloCalc().elo;t.pending=false;log('done',id,'Выполнил после выбора «Сейчас сделаю»');save();renderAll();toast('Отлично, выполнение записано!'+eloTxt(e0))}
 function renderToday(){
  const ev=todayEvents(),done=ev.filter(e=>e.type==='done').length,ref=ev.filter(e=>['no_time','no_want'].includes(e.type)).length;
  document.getElementById('todayCount').textContent=ev.length+' событий';
@@ -163,7 +204,7 @@ function renderHistory(){
  const el=document.getElementById('historyList');
  if(!ev.length){el.innerHTML='<div class="empty">Пока нет записей. Они появятся после твоих действий.</div>';return}
  const groups={};ev.forEach(e=>{const k=new Date(e.at).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});(groups[k]??=[]).push(e)});
- el.innerHTML=Object.entries(groups).map(([d,arr])=>`<div class="section-title" style="margin-top:0"><h3>${esc(d)}</h3><span class="badge">${arr.length}</span></div>${arr.map(e=>{const t=task(e.taskId);let cls=e.type==='done'?'good':(['no_time','no_want'].includes(e.type)?'bad':e.type==='later'?'warn':'');return `<div class="log"><div class="logtime">${fmt(e.at)}</div><div class="logbody"><div class="spread"><strong>${esc(t?.name||labels[e.type]||e.type)}</strong><span class="badge ${cls}">${esc(labels[e.type]||e.type)}</span></div>${e.detail?`<p>${esc(e.detail)}</p>`:''}</div></div>`}).join('')}`).join('');
+ el.innerHTML=Object.entries(groups).map(([d,arr])=>`<div class="section-title" style="margin-top:0"><h3>${esc(d)}</h3><span class="badge">${arr.length}</span></div>${arr.map(e=>{const t=task(e.taskId);let cls=e.type==='done'?'good':(['no_time','no_want'].includes(e.type)?'bad':e.type==='later'?'warn':'');return `<div class="log"><div class="logtime">${fmt(e.at)}</div><div class="logbody"><div class="spread"><strong>${esc(t?.name||labels[e.type]||e.type)}</strong><span class="row" style="flex-wrap:nowrap"><span class="badge ${cls}">${esc(labels[e.type]||e.type)}</span><button class="btn small ghost" data-delev="${e.id}" aria-label="Удалить запись">✕</button></span></div>${e.detail?`<p>${esc(e.detail)}</p>`:''}</div></div>`}).join('')}`).join('');
 }
 function within(e,days){return days==='all'||(Date.now()-new Date(e.at).getTime())<=Number(days)*86400000}
 function renderAnalytics(){
@@ -187,7 +228,7 @@ function renderAnalytics(){
 function calcStreak(){let n=0,d=new Date();for(let i=0;i<60;i++){const k=dayKey(d),has=data.events.some(e=>e.type==='done'&&dayKey(e.at)===k);if(!has){if(i===0){d.setDate(d.getDate()-1);continue}break}n++;d.setDate(d.getDate()-1)}return n}
 function renderThemes(){document.getElementById('themeGrid').innerHTML=themes.map(([id,name,c])=>`<button class="theme ${data.theme===id?'active':''}" data-theme-choice="${id}"><span class="swatches"><i style="background:${c[0]}"></i><i style="background:${c[1]}"></i><i style="background:${c[2]}"></i></span><span>${name}</span></button>`).join('');document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{data.theme=b.dataset.themeChoice;save();setTheme();renderThemes()})}
 function renderManage(){document.getElementById('manageTasks').innerHTML=data.tasks.map(t=>`<div class="spread" style="padding:9px 0;border-bottom:1px solid var(--line)"><span style="font-size:13px">${esc(t.icon)} ${esc(t.name)}</span><div class="row"><button class="btn small" data-edit="${t.id}">Изменить</button><button class="btn small danger" data-delete="${t.id}">Удалить</button></div></div>`).join('')||'<p class="tiny">Занятий нет.</p>';document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editTask(b.dataset.edit));document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('Удалить занятие? Старые записи истории сохранятся.')){data.tasks=data.tasks.filter(t=>t.id!==b.dataset.delete);save();renderAll()}})}
-function renderAll(){setTheme();renderTasks();renderToday();renderHistory();renderAnalytics();renderThemes();renderManage();document.getElementById('todayPill').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
+function renderAll(){setTheme();renderElo();renderFaceit();renderTasks();renderToday();renderHistory();renderAnalytics();renderThemes();renderManage();document.getElementById('todayPill').textContent=new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}
 function modal(html){document.getElementById('modalContent').innerHTML=html;document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
@@ -197,11 +238,69 @@ document.getElementById('randomBtn').onclick=()=>{if(!data.tasks.length){toast('
 document.getElementById('startSuggestionBtn').onclick=()=>{if(suggested){status(suggested.id,'later');document.getElementById('suggestionText').textContent='Записано: '+suggested.name;document.getElementById('startSuggestionBtn').disabled=true}};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab==='analytics')renderAnalytics();if(b.dataset.tab==='history')renderHistory()});
 document.getElementById('historyFilter').onchange=renderHistory;document.getElementById('period').onchange=renderAnalytics;
-document.getElementById('clearHistoryBtn').onclick=()=>{if(confirm('Очистить всю историю? Занятия и настройки останутся.')){data.events=[];save();renderAll()}};
+document.getElementById('clearHistoryBtn').onclick=clearStats;document.getElementById('clearStatsBtn').onclick=clearStats;
 document.getElementById('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='pered-tem-kak-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('Резервная копия подготовлена')};
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
 document.getElementById('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(x.version!==2||!Array.isArray(x.tasks)||!Array.isArray(x.events))throw Error();if(!confirm('Импорт заменит текущие данные. Продолжить?'))return;data=x;save();renderAll();toast('Данные импортированы')}catch(err){toast('Файл не похож на резервную копию версии 2.0')}e.target.value=''};
 document.getElementById('resetBtn').onclick=()=>{if(confirm('Точно удалить ВСЕ данные приложения? Это действие нельзя отменить.')){data=fresh();save();renderAll();toast('Приложение сброшено')}};
+
+/* ===== ЭЛО ===== */
+const RANKS=[[0,'Железо','🔩','#9ca3af'],[900,'Бронза','🥉','#cd7f32'],[1100,'Серебро','🥈','#cbd5e1'],[1300,'Золото','🥇','#fbbf24'],[1500,'Платина','💠','#5eead4'],[1700,'Алмаз','💎','#60a5fa'],[1900,'Мастер','🔮','#c084fc'],[2100,'Грандмастер','👑','#f472b6']];
+function eloCalc(){const pts={done:25,focus:20,no_want:-15,no_time:-5},per={};let e=1000,last=0;data.events.forEach(ev=>{let d=pts[ev.type]||0;if(ev.type==='done'){const k=dayKey(ev.at);per[k]=(per[k]||0)+1;if(per[k]>5)d=0}const n=Math.max(0,e+d);if(n!==e)last=n-e;e=n});return{elo:e,last}}
+function renderElo(){const el=document.getElementById('eloCard'),{elo,last}=eloCalc();let i=RANKS.length-1;while(RANKS[i][0]>elo)i--;const r=RANKS[i],nx=RANKS[i+1],pct=nx?Math.round((elo-r[0])/(nx[0]-r[0])*100):100;el.style.setProperty('--rc',r[3]);
+ el.innerHTML=`<div class="spread"><div class="eyebrow">ЭЛО ДИСЦИПЛИНЫ</div>${last?`<span class="badge ${last>0?'good':'bad'}">${last>0?'+':'−'}${Math.abs(last)} последнее</span>`:''}</div><div class="elo-main"><div class="elo-ico">${r[2]}</div><div><div class="elo-num">${elo}</div><div class="elo-rank">${r[1]}</div></div></div><div class="ebar"><i style="width:${pct}%"></i></div><div class="spread tiny"><span>${nx?'До «'+nx[1]+'»: '+(nx[0]-elo):'Максимальный ранг!'}</span><span>${pct}%</span></div><p class="tiny" style="margin:8px 0 0">+25 выполнено · +20 фокус-сессия · −5 нет возможности · −15 не хочется. Очки дают первые 5 выполнений в день.</p>`}
+/* ===== Очистка статистики ===== */
+function clearStats(){modal('<h3>Очистить статистику?</h3><p>Занятия и настройки останутся. Эло дисциплины пересчитается само.</p><div class="row"><button class="btn danger" id="csAll">Всё + Эло FACEIT</button><button class="btn" id="csToday">Только сегодня</button><button class="btn" id="csFc">Только Эло FACEIT</button><button class="btn ghost" id="csNo">Отмена</button></div>');
+ const done=m=>{save();closeModal();renderAll();toast(m)};
+ document.getElementById('csNo').onclick=closeModal;
+ document.getElementById('csAll').onclick=()=>{data.events=[];data.tasks.forEach(t=>t.pending=false);data.faceit={elo:null,log:[]};done('Вся статистика очищена')};
+ document.getElementById('csFc').onclick=()=>{data.faceit={elo:null,log:[]};done('Эло FACEIT сброшено')};
+ document.getElementById('csToday').onclick=()=>{const k=dayKey(new Date()),f=fc();data.events=data.events.filter(e=>dayKey(e.at)!==k);data.tasks.forEach(t=>t.pending=false);f.log=f.log.filter(x=>dayKey(x.at)!==k);f.elo=f.log.length?f.log[f.log.length-1].elo:null;done('Сегодняшние записи удалены')}}
+document.getElementById('historyList').addEventListener('click',e=>{const b=e.target.closest('[data-delev]');if(!b)return;const ev=data.events.find(x=>x.id===b.dataset.delev);if(!ev)return;if(ev.type==='later'){const t=task(ev.taskId);if(t)t.pending=false}data.events=data.events.filter(x=>x!==ev);save();renderAll();toast('Запись удалена')});
+/* ===== Эффекты тем ===== */
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let fl=[],raf=0;
+let sLast=0;function snowLoop(t){raf=requestAnimationFrame(snowLoop);if(t-sLast<33)return;sLast=t;cx.clearRect(0,0,cv.width,cv.height);cx.fillStyle='#fff';for(const f of fl){f.y+=f.v*2;f.x+=Math.sin((f.y+f.p)/40)*.8;if(f.y>cv.height+5){f.y=-5;f.x=Math.random()*cv.width}cx.globalAlpha=f.a;cx.fillRect(f.x,f.y,f.r*1.6,f.r*1.6)}}
+function snowToggle(on){cancelAnimationFrame(raf);raf=0;on=on&&!matchMedia('(prefers-reduced-motion: reduce)').matches;cv.style.display=on?'block':'none';if(!on)return;cv.width=innerWidth;cv.height=innerHeight;sLast=0;fl=Array.from({length:Math.min(50,Math.round(innerWidth/16))},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:1+Math.random()*2,v:.3+Math.random()*.6,a:.35+Math.random()*.5,p:Math.random()*100}));raf=requestAnimationFrame(snowLoop)}
+addEventListener('resize',()=>{if(raf){cv.width=innerWidth;cv.height=innerHeight}});
+function fx(t){const g=document.getElementById('garland'),ny=t==='newyear';g.style.display=ny?'flex':'none';if(ny&&!g.children.length){const c=['#ff3b3b','#f5c542','#3bdc6a','#4da6ff'];g.innerHTML=Array.from({length:36},(_,i)=>`<i style="--c:${c[i%4]};--d:${(i%6)*.3}s"></i>`).join('')}snowToggle(ny||t==='winter')}
+
+/* ===== FACEIT ===== */
+const FL=[[100,1,'#eeeeee'],[501,2,'#1ce400'],[751,3,'#1ce400'],[901,4,'#ffc800'],[1051,5,'#ffc800'],[1201,6,'#ffc800'],[1351,7,'#ffc800'],[1531,8,'#ff6309'],[1751,9,'#ff6309'],[2001,10,'#fe1f00']];
+function fc(){return data.faceit??={elo:null,log:[]}}
+function fcLevel(e){let i=FL.length-1;while(i>0&&FL[i][0]>e)i--;return i}
+const FWMSG={2000:'Две тысячи. Это уже серьёзный уровень.',2100:'2100! Темп держишь отлично.',2200:'2200. Соперники тебя уже боятся.',2300:'2300. Каждый матч как финал.',2400:'2400! Ты в элите.',2500:'2500. Половина пути до вершины позади.',2600:'2600. Стабильность решает всё.',2700:'2700. Осталось совсем чуть-чуть.',2800:'2800. Легенда в процессе.',2900:'2900. До трёх тысяч рукой подать!',3000:'3000 ЭЛО. Абсолютная вершина. Респект!'};
+document.body.insertAdjacentHTML('beforeend','<canvas id="fw"></canvas><div id="fwBanner"></div>');
+const fw=document.getElementById('fw'),fcx=fw.getContext('2d');let ps=[],fraf=0;
+function burst(x,y,h){for(let i=0;i<45;i++){const a=Math.random()*6.283,v=.5+Math.random()*2.5;ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h:h+Math.random()*40})}}
+function fwLoop(){fcx.globalCompositeOperation='destination-out';fcx.fillStyle='rgba(0,0,0,.2)';fcx.fillRect(0,0,fw.width,fw.height);fcx.globalCompositeOperation='lighter';ps=ps.filter(p=>p.l>0);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.vx*=.985;p.l-=.012;fcx.fillStyle=`hsla(${p.h},100%,60%,${p.l})`;fcx.fillRect(p.x,p.y,2,2)}if(ps.length)fraf=requestAnimationFrame(fwLoop);else{fraf=0;fcx.clearRect(0,0,fw.width,fw.height);fw.style.display='none'}}
+function celebrate(title,msg,big){const b=document.getElementById('fwBanner');b.innerHTML=`<div class="elo-num">${title}</div><div style="margin-top:6px">${msg}</div>`;b.classList.add('show');clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>b.classList.remove('show'),big?5500:3500);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;fw.width=innerWidth>>1;fw.height=innerHeight>>1;
+ for(let i=0;i<(big?10:3);i++)setTimeout(()=>{fw.style.display='block';burst(fw.width*(.15+Math.random()*.7),fw.height*(.15+Math.random()*.4),Math.random()*360);if(!fraf)fraf=requestAnimationFrame(fwLoop);if(navigator.vibrate&&i===0)navigator.vibrate(big?[80,60,80]:60)},i*420)}
+let fcT=0;function fcQuick(d,msg){if(Date.now()-fcT<1500){toast('Не так быстро');return}fcT=Date.now();fcSet(fc().elo+d,msg)}
+function fcSet(v,msg){v=Math.max(0,Math.min(9999,Math.round(v)));const f=fc();if(f.elo===v)return;const o=f.elo;f.elo=v;f.log.push({at:stamp(),elo:v});if(f.log.length>200)f.log.shift();
+ let m=0;if(o!=null&&v>o){for(let x=2000;x<=3000;x+=100)if(o<x&&v>=x)m=x}
+ const fresh=m&&m>(f.fwMax||0);if(fresh)f.fwMax=m;save();renderFaceit();toast(msg||'Эло обновлено');
+ if(fresh)celebrate(m+' ЭЛО!',FWMSG[m],true);else if(o!=null&&v>o&&fcLevel(v)>fcLevel(o))celebrate('Уровень '+FL[fcLevel(v)][1]+'!','Новый уровень на FACEIT. Так держать!',false)}
+function fcAsk(){const f=fc();modal(`<h3>Эло на FACEIT</h3><p>Введи текущее значение из профиля.</p><input id="fcIn" type="text" inputmode="numeric" maxlength="4" value="${f.elo??''}" placeholder="Например, 1250"><hr><div class="row"><button class="btn primary" id="fcOk">Сохранить</button><button class="btn" id="fcNo">Отмена</button></div>`);
+ document.getElementById('fcNo').onclick=closeModal;
+ document.getElementById('fcOk').onclick=()=>{const v=parseInt(document.getElementById('fcIn').value,10);if(isNaN(v)||v<0){toast('Введи число');return}closeModal();fcSet(v)}}
+function renderFaceit(){const f=fc(),el=document.getElementById('faceitCard');
+ if(f.elo==null){el.style.setProperty('--rc','#ff5500');el.innerHTML='<div class="eyebrow">FACEIT ЭЛО</div><div class="elo-main"><div class="fc-lvl">?</div><div><strong>Укажи своё Эло</strong><div class="tiny">Буду следить за ростом по матчам</div></div></div><button class="btn primary" id="fcStart">Ввести Эло</button>';document.getElementById('fcStart').onclick=fcAsk;return}
+ const i=fcLevel(f.elo),L=FL[i],nx=FL[i+1],lo=i===0?0:L[0],pct=nx?Math.max(0,Math.min(100,Math.round((f.elo-lo)/(nx[0]-lo)*100))):100;
+ const prev=f.log.length>1?f.log[f.log.length-2].elo:null,delta=prev==null?0:f.elo-prev,peak=Math.max(...f.log.map(x=>x.elo),f.elo);
+ const pts=f.log.slice(-20).map(x=>x.elo);let spark='';
+ if(pts.length>1){const mn=Math.min(...pts),rg=Math.max(1,Math.max(...pts)-mn);spark=`<svg class="spark" viewBox="0 0 200 40" preserveAspectRatio="none"><polyline fill="none" stroke="${L[2]}" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts.map((v,k)=>(k/(pts.length-1)*200).toFixed(1)+','+(36-(v-mn)/rg*32).toFixed(1)).join(' ')}"/></svg>`}
+ const dd=[];for(let k=1;k<f.log.length;k++)dd.push(f.log[k].elo-f.log[k-1].elo);
+ let ws=0,ls=0;for(let k=dd.length-1;k>=0&&dd[k]>0;k--)ws++;for(let k=dd.length-1;k>=0&&dd[k]<0;k--)ls++;
+ const l20=dd.slice(-20),chips=[];if(ws>=2)chips.push(`<span class="badge good">🔥 Серия побед: ${ws}</span>`);if(l20.length)chips.push(`<span class="badge">Винрейт ${Math.round(l20.filter(x=>x>0).length/l20.length*100)}% (посл. ${l20.length})</span>`);
+ const goal=f.elo<2000?2000:f.elo<3000?Math.floor(f.elo/100)*100+100:0;if(goal)chips.push(`<span class="badge">🎯 До ${goal}: ${goal-f.elo}</span>`);
+ const extra=`<div class="row" style="margin-bottom:10px">${chips.join('')}</div>`+(ls>=3?`<div class="tiny" style="margin-bottom:10px;color:var(--warn)">⚠️ ${ls} поражения подряд. Тильт-чек: перерыв 15 минут, вода, потом следующий матч.</div>`:'');
+ el.style.setProperty('--rc',L[2]);
+ el.innerHTML=`<div class="spread"><div class="eyebrow">FACEIT ЭЛО</div>${delta?`<span class="badge ${delta>0?'good':'bad'}">${delta>0?'+':'−'}${Math.abs(delta)} за последний матч</span>`:''}</div><div class="elo-main"><div class="fc-lvl">${L[1]}</div><div><div class="elo-num">${f.elo}</div><div class="elo-rank">Уровень ${L[1]} · пик ${peak}</div></div></div>${spark}<div class="ebar"><i style="width:${pct}%"></i></div><div class="spread tiny" style="margin-bottom:12px"><span>${nx?'До уровня '+nx[1]+': '+(nx[0]-f.elo):'Максимальный уровень!'}</span><span>${pct}%</span></div>${extra}<div class="row"><button class="btn small primary" id="fcW">+25 победа</button><button class="btn small" id="fcL">−25 поражение</button><button class="btn small" id="fcE">Точное значение</button><button class="btn small ghost" id="fcU">↶ Отменить</button></div>`;
+ document.getElementById('fcW').onclick=()=>fcQuick(25,'Победа записана');
+ document.getElementById('fcL').onclick=()=>fcQuick(-25,'Поражение записано');
+ document.getElementById('fcE').onclick=fcAsk;
+ document.getElementById('fcU').onclick=()=>{f.log.pop();f.elo=f.log.length?f.log[f.log.length-1].elo:null;save();renderFaceit();toast('Последнее изменение отменено')}}
 let timerInterval=null;
 function timerPaint(){if(!data.timer){document.getElementById('timerDisplay').textContent='60:00';document.getElementById('timerLabel').textContent='Таймер не запущен';document.getElementById('timerState').textContent='Готов';document.getElementById('timerStart').disabled=false;document.getElementById('timerPause').disabled=true;document.getElementById('timerStop').disabled=true;return}
  const t=data.timer,remaining=t.paused? t.remaining:Math.max(0,Math.ceil((t.endsAt-Date.now())/1000));document.getElementById('timerDisplay').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0');document.getElementById('timerLabel').textContent='Фокус-сессия';document.getElementById('timerState').textContent=t.paused?'Пауза':'Идёт';document.getElementById('timerStart').disabled=true;document.getElementById('timerPause').disabled=false;document.getElementById('timerPause').textContent=t.paused?'Продолжить':'Пауза';document.getElementById('timerStop').disabled=false;
